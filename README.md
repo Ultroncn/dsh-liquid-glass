@@ -11,7 +11,7 @@
   <a href="https://www.npmjs.com/package/dsh-liquid-glass"><img alt="npm 版本" src="https://img.shields.io/npm/v/dsh-liquid-glass?style=flat-square"></a>
   <a href="https://www.npmjs.com/package/dsh-liquid-glass"><img alt="npm 总下载量" src="https://img.shields.io/npm/dt/dsh-liquid-glass?style=flat-square&amp;label=total%20downloads"></a>
   <a href="https://github.com/Ultroncn/dsh-liquid-glass/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/Ultroncn/dsh-liquid-glass/ci.yml?branch=main&amp;style=flat-square&amp;label=CI"></a>
-  <a href="docs/v0.4.0-validation.md"><img alt="DSH Web" src="https://img.shields.io/badge/DSH-Web-2563eb?style=flat-square"></a>
+  <a href="#兼容性与数据"><img alt="DSH 桌面端和网页端" src="https://img.shields.io/badge/DSH-Desktop%20%2B%20Web-2563eb?style=flat-square"></a>
   <a href="LICENSE"><img alt="MIT 许可证" src="https://img.shields.io/badge/License-MIT-2ea44f?style=flat-square"></a>
   <a href="https://dsh-insights.com/p/Ultroncn/dsh-liquid-glass/"><img alt="DSH Insights" src="https://dsh-insights.com/badge/Ultroncn/dsh-liquid-glass.svg"></a>
 </p>
@@ -27,6 +27,8 @@
 ## 安装与打开
 
 在 DSH 插件市场搜索 `dsh-liquid-glass`，核对作者 **Ultroncn** 后安装。使用应用里的「添加插件」输入框时，填写 `dsh-liquid-glass@0.7.1`。
+
+桌面客户端请在应用内安装、更新和卸载。桌面版与独立网页版使用各自的插件配置。
 
 也可以使用命令行。示例使用 `web`，请替换为实际运行 DSH 的 profile。
 
@@ -70,9 +72,13 @@ dsh plugin --profile web add dsh-liquid-glass@0.7.1 --registry=https://registry.
 
 ## 兼容性与数据
 
-插件客户端面向 DSH Web。可查看 [DSH 0.2.2-rc.2 验证记录](docs/v0.4.0-validation.md)、[发布日志](CHANGELOG.md)和[轮换列表更新的 Web 验证](https://github.com/Ultroncn/dsh-liquid-glass/pull/30)。集成细节见[宿主 API 记录](docs/v0.2.0-local-evidence.md)。插件界面提供简体中文和英文。「高级设置 → 诊断与兼容性」展示实测宿主版本、日期及当前接口状态，可复制 JSON 报告。系统开启减少透明度时，插件临时隐藏背景并使用不透明界面，偏好仍保留。
+DSH [桌面客户端](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-rc.1/apps/desktop/README.zh.md)和网页端共用同一套界面。插件通过宿主主题接口设置通透度，沿用官方按钮、开关和图标。
 
-图片和偏好保存在当前站点的 `localStorage` 中，视频和最近使用的图片记录存放在 IndexedDB。插件没有服务端或遥测功能。
+在 macOS 桌面端进入全屏时，侧栏使用宿主的不透明底色。退出全屏后，侧栏恢复当前主题的通透度。切换全屏不会修改偏好或重新加载壁纸。系统开启「减少透明度」时，插件临时隐藏背景并使用不透明界面。
+
+界面支持简体中文和英文。**高级设置 → 诊断与兼容性** 显示当前客户端和接口状态，可复制 JSON 报告。已安装的 DSH 版本可在通用设置中查看。历史验证见 [DSH 0.2.2-rc.2 网页端记录](docs/v0.4.0-validation.md)、[轮换列表测试](https://github.com/Ultroncn/dsh-liquid-glass/pull/30)和[宿主 API 记录](docs/v0.2.0-local-evidence.md)。
+
+图片和偏好保存在当前客户端的 `localStorage` 中，视频和最近使用的图片记录存放在 IndexedDB。插件没有服务端或遥测功能，也不会在桌面端和网页端之间同步背景。
 
 卸载可在同一个 profile 中运行 `dsh plugin --profile web remove dsh-liquid-glass`。需要释放媒体存储时，可先在设置里移除背景。卸载会保留站点本地记录。
 
@@ -84,4 +90,4 @@ npm test
 npm pack --dry-run --json
 ```
 
-冒烟测试在模拟的 DSH Web 运行时中运行客户端代码。GitHub CI 使用 Node.js 24。
+冒烟测试模拟 DSH 桌面端与网页端，覆盖全屏切换、深浅色主题、无障碍偏好和插件卸载。原生窗口动画和系统毛玻璃效果需要在 macOS 客户端中检查。GitHub CI 使用 Node.js 24。

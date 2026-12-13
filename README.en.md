@@ -11,7 +11,7 @@
   <a href="https://www.npmjs.com/package/dsh-liquid-glass"><img alt="npm version" src="https://img.shields.io/npm/v/dsh-liquid-glass?style=flat-square"></a>
   <a href="https://www.npmjs.com/package/dsh-liquid-glass"><img alt="npm total downloads" src="https://img.shields.io/npm/dt/dsh-liquid-glass?style=flat-square&amp;label=total%20downloads"></a>
   <a href="https://github.com/Ultroncn/dsh-liquid-glass/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/Ultroncn/dsh-liquid-glass/ci.yml?branch=main&amp;style=flat-square&amp;label=CI"></a>
-  <a href="docs/v0.4.0-validation.md"><img alt="DSH Web" src="https://img.shields.io/badge/DSH-Web-2563eb?style=flat-square"></a>
+  <a href="#compatibility-and-data"><img alt="DSH Desktop and Web" src="https://img.shields.io/badge/DSH-Desktop%20%2B%20Web-2563eb?style=flat-square"></a>
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-2ea44f?style=flat-square"></a>
   <a href="https://dsh-insights.com/p/Ultroncn/dsh-liquid-glass/"><img alt="DSH Insights" src="https://dsh-insights.com/badge/Ultroncn/dsh-liquid-glass.svg"></a>
 </p>
@@ -27,6 +27,8 @@ Liquid Glass adds adjustable glass surfaces and image or video backgrounds to [D
 ## Install and open
 
 Search for `dsh-liquid-glass` in the DSH plugin market and check the author **Ultroncn**. In the app’s **Add plugin** field, enter `dsh-liquid-glass@0.7.1`.
+
+On Desktop, install, update and remove the plugin in the app. Desktop and standalone Web installations use separate profiles.
 
 For the CLI, use the profile your DSH instance runs under. The examples use `web`.
 
@@ -70,9 +72,13 @@ These screenshots show the 0.4.0 interface in DSH 0.2.2-rc.2 Web.
 
 ## Compatibility and data
 
-The client bundle targets DSH Web. Validation includes [DSH 0.2.2-rc.2](docs/v0.4.0-validation.md), the published release checks in the [changelog](CHANGELOG.md), and the Web checks for the [gallery update](https://github.com/Ultroncn/dsh-liquid-glass/pull/30). See the [host API notes](docs/v0.2.0-local-evidence.md) for integration details. The plugin interface provides English and Simplified Chinese. **Advanced settings → Diagnostics and compatibility** shows the verified host version, test date and live hook status. Its copyable JSON report includes capability and appearance status. With the system’s reduced transparency preference enabled, the plugin uses opaque surfaces and hides wallpaper until the preference is cleared.
+[DSH Desktop](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-rc.1/apps/desktop/README.md) and Web share the same interface. Liquid Glass uses the host theme API for transparency and reuses the host’s buttons, switches and icons.
 
-Preferences and images are stored in the site’s `localStorage`. Videos and the recent image history are stored in IndexedDB. The plugin has no server component or telemetry.
+On macOS, entering full screen lets DSH draw its opaque sidebar. Leaving full screen restores the current theme’s transparency. The transition keeps your preferences and wallpaper in place. Turning on Reduce Transparency in system settings temporarily hides the wallpaper and makes surfaces opaque.
+
+The interface supports English and Simplified Chinese. **Advanced settings → Diagnostics and compatibility** shows the current client and live hook status, with a copyable JSON report. Check General settings for the installed DSH version. Earlier checks are documented in the [DSH 0.2.2-rc.2 Web validation](docs/v0.4.0-validation.md), [gallery tests](https://github.com/Ultroncn/dsh-liquid-glass/pull/30) and [host API notes](docs/v0.2.0-local-evidence.md).
+
+Preferences and images stay in the current client’s `localStorage`. Videos and recent image history use IndexedDB. The plugin has no server component or telemetry and does not sync backgrounds between Desktop and Web.
 
 To uninstall, run `dsh plugin --profile web remove dsh-liquid-glass` with the same profile. Remove saved backgrounds before uninstalling if you want to free the media storage. Uninstalling retains the site’s local records.
 
@@ -84,4 +90,4 @@ npm test
 npm pack --dry-run --json
 ```
 
-The smoke tests exercise the client bundle in a mocked DSH Web runtime. GitHub CI uses Node.js 24.
+The smoke tests simulate DSH Desktop and Web, covering full-screen transitions, light and dark themes, accessibility preferences and plugin unload. Check native window animations and vibrancy in the macOS app. GitHub CI uses Node.js 24.
