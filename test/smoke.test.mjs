@@ -152,9 +152,8 @@ const documentMock = {
   getElementById: (id) => createdElements.find((e) => e.id === id && !e.removed) || null,
 };
 
-// Only seeds actually used by this plugin. Verified in the installed official
-// 0.2.2-rc.2 web frontend's getStaticModules(), via its shipped source map.
-// Package directories / boot entries alone do not enumerate platform seeds.
+// Both older static seeds and the replaceable UI providers in DSH 0.3
+// expose these module IDs to the shared desktop and browser client.
 const officialUI = Object.fromEntries(['Switch', 'Button', 'Input', 'Checkbox', 'Menu', 'SegmentedControl', 'IconChevronDownOutlineRegular', 'IconChevronRightOutlineRegular', 'Modal', 'IconPlusOutlineRegular', 'IconRefreshOutlineRegular', 'IconTrashOutlineRegular', 'IconPlayOutlineRegular', 'IconPauseOutlineRegular'].map(name => [name, Object.defineProperty((props) => ({ type: name, props }), 'name', { value: name })]));
 const moduleTable = {
   '@deepseek-ai/dsh-client-ui-primitives': officialUI,
@@ -348,8 +347,9 @@ const expectedPackages = Object.values(serviceProviders);
 assert(JSON.stringify(manifest.dsh.client.inject) === JSON.stringify(expectedPackages), 'real manifest inject declares exactly the installed locale and theme packages');
 const expectedServices = ['slots', ...Object.keys(serviceProviders).filter((service) => manifest.dsh.client.inject.includes(serviceProviders[service]))];
 assert(JSON.stringify(factoryResult.inject) === JSON.stringify(expectedServices), 'Cordis service injection matches the real manifest providers and shell slots service');
-assert(manifest.version === '0.7.1' && manifest.dsh.client.platform === 'web' && manifest.dsh.client.immediately === true, 'release version 0.7.1 and web activation flags are correct');
-assert(JSON.stringify([...requestedModules].sort()) === JSON.stringify(Object.keys(moduleTable).sort()), 'factory imports only the verified React, JSX, and client-store platform seeds');
+assert(manifest.dsh.client.platform === 'web' && !manifest.dsh.client.immediately, 'the shared client permits the Host to isolate script execution');
+assert(manifest.peerDependencies.react === '^18.2.0 || ^19.0.0', 'the React peer range covers older hosts and DSH 0.3');
+assert(JSON.stringify([...requestedModules].sort()) === JSON.stringify(Object.keys(moduleTable).sort()), 'factory imports only the verified client modules');
 for (const missing of ['@deepseek-ai/dsh-client-runtime/client', '@deepseek-ai/dsh-client-store/client', 'unknown-package']) {
   let rejected = false;
   try { requireFromHostTable(missing); } catch (error) { rejected = error.message.includes('missed the module table'); }
@@ -367,11 +367,7 @@ assert(tokenKeys.includes('--dsw-alias-bg-layer-1'), 'surface layer token includ
 assert(tokenKeys.length === 8, `exactly 8 surface tokens covered (got ${tokenKeys.length})`);
 const baseLight = boot.overrides['--dsw-alias-bg-base'].light;
 assert(/rgba\(255, 255, 255, 0.62\)/.test(baseLight), `light surface is rgba(255,255,255,0.62) by default (got ${baseLight})`);
-const styleInjected = headChildren.some((c) => c.id === 'dsh-liquid-glass-glass-css');
-assert(styleInjected, 'transparency stylesheet injected into <head>');
-const cssText = headChildren.find((c) => c.id === 'dsh-liquid-glass-glass-css')?.textContent || '';
-assert(cssText.includes('data-plugin-css') === false, 'stylesheet does not leak the marker into CSS text');
-assert(headChildren.find((c) => c.id === 'dsh-liquid-glass-glass-css')?.attrs['data-plugin-css'] === 'dsh-liquid-glass', 'stylesheet carries data-plugin-css marker attribute');
+assert(headChildren.length === 0, 'boot does not inject settings CSS into the application head');
 
 console.log('\n[4] settings row registration');
 assert(ctxCalls.slotRegister.length === 1, `exactly one settings row (got ${ctxCalls.slotRegister.length})`);
@@ -401,7 +397,7 @@ assert(notifications === 1 && !rowStore.getSnapshot().on && initialSnapshot.on, 
 unsubscribe();
 assert(storageMap.get('dsh-liquid-glass:glass') === 'off', 'toggle-off persisted as "off"');
 assert(ctxCalls.overrideTokens.length === 0, 'toggle-off removes the token layer (no new overrideTokens)');
-assert(createdElements.find((e) => e.id === 'dsh-liquid-glass-glass-css')?.removed === true, 'toggle-off removes the stylesheet');
+assert(headChildren.length === 0, 'toggling the glass leaves global styles untouched');
 
 console.log('\n[6] user actions — toggle on + sliders');
 actions.setGlass(true);
@@ -567,10 +563,10 @@ assert(slider.props.min === 3 && slider.props.max === 95, 'transparency slider r
 console.log('\n[13] scoped frost, presets, and tint');
 const OPTIONS_KEY = 'dsh-liquid-glass:options';
 const ALPHA_KEY = 'dsh-liquid-glass:glass-alpha';
-const currentCss = () => documentMock.getElementById('dsh-liquid-glass-glass-css')?.textContent ?? '';
+const currentCss = () => findNode(mountRow(), node => node.type === 'style').props.children;
 const material = () => materialCalls.at(-1).overrides;
 const baseAlpha = () => Number(/, ([\d.]+)\)$/.exec(ctxCalls.overrideTokens.at(-1).overrides['--dsw-alias-bg-base'].light)[1]);
-const findAdvanced = tree => findNode(tree, node => node.type === officialUI.Button && node.props.children === t('row.advanced'));
+const findAdvanced = tree => findNode(tree, node => node.type === officialUI.Button && node.props['aria-controls']?.endsWith('-advanced'));
 const renderRow = () => {
   let tree = mountRow();
   const advanced = findAdvanced(tree);
@@ -589,7 +585,9 @@ const sampleImage = () => createdElements.filter((el) => el.tagName === 'IMG' &&
 assert(materialCalls[0].overrides['--dsw-menu-backdrop-filter'].light === 'blur(12px) saturate(180%)', 'default frost extends the existing host menu material token');
 assert(!/body\s*>|body\s*\{|html\s*\{|\[class|\.\w*__[\w-]+/.test(currentCss()), 'no blanket body rules, host class guesses, or root filters');
 const filterRules = [...currentCss().matchAll(/([^{}]+)\{([^{}]*backdrop-filter[^{}]*)\}/g)];
-assert(filterRules.length === 1 && filterRules[0][1].trim() === '[data-liquid-glass-preview]::before', 'new backdrop filters are scoped only to a childless plugin preview decoration');
+assert(filterRules.length === 1 && filterRules[0][1].trim() === '[data-liquid-glass-settings] [data-liquid-glass-preview]::before', 'new backdrop filters are scoped only to a childless plugin preview decoration');
+assert([...currentCss().matchAll(/([^{}]+)\{/g)].every(([, selector]) => /^\s*(?:@media|\[data-liquid-glass-settings[=\]])/.test(selector)),
+  'settings styles stay inside the plugin panel, including overlays, disclosures, and dark previews');
 assert(!/backdrop-filter/.test(source.slice(source.indexOf('function applyWallpaper()'), source.indexOf('function teardownWallpaper()'))), 'wallpaper never receives a backdrop filter');
 assert(!currentCss().includes('!important') && !source.slice(source.indexOf('function glassCss'), source.indexOf('//#region settings presentation')).includes('querySelector'), 'material styling neither overrides host selectors nor scans host DOM (leave guard is separate)');
 for (const [preset, alpha, blur, saturation] of [['regular', 0.62, 12, 180], ['clear', 0.35, 6, 140], ['frost', 0.78, 20, 200]]) {
@@ -608,7 +606,7 @@ const filterCheck = findNode(renderRow(), (node) => node.type?.name === 'Check' 
 filterCheck.type(filterCheck.props).props.onChange(false);
 assert(material()['--dsw-menu-backdrop-filter'].light === 'none' && currentCss().includes('backdrop-filter:none'), 'filter switch disables both host material blur and preview blur');
 currentActions.setGlass(false);
-assert(liveLayers.size === 0 && currentCss() === '', 'glass off disposes both token layers and all plugin material CSS');
+assert(liveLayers.size === 0 && headChildren.length === 0, 'glass off disposes both token layers without global styles');
 currentActions.setGlass(true);
 assert(material()['--dsw-menu-backdrop-filter'].light === 'none', 'filter preference survives a glass off/on cycle');
 currentActions.setOption('filter', true);
@@ -619,7 +617,7 @@ for (const [tint, light, dark] of [['cool', '237, 245, 255', '21, 27, 38'], ['wa
 }
 reload();
 assert(currentStore.getSnapshot().options.tint === 'ink' && currentStore.getSnapshot().options.filter && baseAlpha() === 0.2, 'tint, filter, and fine-tuned opacity survive reload');
-assert(currentCss().includes('inset 0 1px 0') && currentCss().includes('border:1px solid') && currentCss().includes('body[data-ds-dark-theme] [data-liquid-glass-preview]::before'), 'preview rim has a 1px border and separate light/dark inset highlights');
+assert(currentCss().includes('inset 0 1px 0') && currentCss().includes('border:1px solid') && currentCss().includes('[data-liquid-glass-settings="dark"] [data-liquid-glass-preview]::before'), 'preview rim has a 1px border and separate light/dark inset highlights independent of the Host DOM');
 assert([...liveLayers.values()].every(tokens => !Object.keys(tokens).some(key => key === '--dsw-alias-settings-card-stroke' || key.startsWith('--dsw-alias-border-'))), 'reloading tinted glass preserves the Host border palette for light, dark and custom themes');
 assert(Object.keys(material()).sort().join('|') === ['--dsw-menu-backdrop-filter', '--dsw-menu-surface-fill', '--dsw-specific-menu'].sort().join('|'), 'material layer only changes verified menu materials and leaves Host borders untouched');
 currentActions.setAlpha(95);
@@ -807,7 +805,7 @@ const beforeEvent = ctxCalls.overrideTokens.length;
 emitThemeChange();
 assert(ctxCalls.overrideTokens.length === beforeEvent + 1 && liveLayers.size === 2, 'theme change reapplies both layers once despite synchronous override/dispose events');
 currentActions.setGlass(false);
-assert(liveLayers.size === 0 && currentCss() === '', 'toggle off cannot resurrect token layers through synchronous theme events');
+assert(liveLayers.size === 0 && headChildren.length === 0, 'toggle off cannot resurrect token layers through synchronous theme events');
 currentActions.setGlass(true);
 currentActions.setWallpaper('data:image/png;base64,pending-disposal');
 const lateLoad = sampleImage().onload;
@@ -818,7 +816,7 @@ const afterDispose = ctxCalls.overrideTokens.length;
 lateLoad();
 emitThemeChange();
 reducedTransparency.change(true);
-assert(liveLayers.size === 0 && ctxCalls.overrideTokens.length === afterDispose && currentCss() === '' && !wallpaperLayer() && !dimLayer(), 'disposal removes styles and both wallpaper layers and ignores late image/theme/media callbacks');
+assert(liveLayers.size === 0 && ctxCalls.overrideTokens.length === afterDispose && headChildren.length === 0 && !wallpaperLayer() && !dimLayer(), 'disposal removes both wallpaper layers and ignores late image/theme/media callbacks');
 assert(shortcutCommands.size === 0 && [...mediaQueries.values()].every((q) => q.listeners.size === 0) && registeredCommand.resolve({ region: 'page', modal: null }).status === 'pass', 'disposal releases the shortcut and all accessibility listeners');
 disposeRuntime();
 assert(liveLayers.size === 0, 'runtime cleanup is idempotent');
@@ -1418,12 +1416,15 @@ const advancedExpander = findAdvanced(compactRow);
 const rotationSummary = findNode(drawRotation(), node => node.type === 'summary');
 assert(advancedExpander?.props.className && advancedExpander.props.className === rotationSummary?.props.className
   && advancedExpander.props.style.padding === 0, 'advanced settings and background details share the disclosure alignment');
+assert([advancedExpander, rotationSummary].every(node => node.props.children[0].type === officialUI.IconChevronRightOutlineRegular
+  && node.props.children[0].props.size === 12) && advancedExpander.props.children[1] === t('row.advanced'),
+  'expanded and collapsed settings use the same Host chevron and preserve the translated title');
 assert(!!findNode(compactRow, node => node.type === officialUI.Button && node.props.children === t('glass.reset')),
   'reset appearance remains a separate button');
 if (!advancedExpander.props['aria-expanded']) advancedExpander.props.onClick();
 const expandedRow = mountRow();
 const advancedPanel = findNode(expandedRow, node => node.props?.id === advancedExpander.props['aria-controls']);
-assert(findAdvanced(expandedRow)?.props['aria-expanded'] && advancedPanel?.props.style.paddingInlineStart === '12px',
+assert(findAdvanced(expandedRow)?.props['aria-expanded'] && advancedPanel?.props.style.paddingInlineStart === '16px',
   'the advanced heading toggles its panel and the controls align with the heading text');
 effectCleanups.filter(({ label }) => label === 'liquid-glass: cleanup').at(-1).cleanup();
 
@@ -1748,9 +1749,9 @@ currentActions.setGlass(true);
 currentActions.setGlassSurfaces(true);
 currentActions.setWallpaper('https://example.com/private-wallpaper.jpg?token=diagnostic-test-secret');
 const report = currentActions.getDiagnostics();
-assert(report.validation.dshVersion === '0.2.2-rc.1' && report.validation.checkedOn === '2026-11-19'
+assert(report.schemaVersion === 2 && report.client.platform === 'web' && !report.validation
   && report.hooks.settingsMounted && report.hooks.themeTokensApplied && report.background.kind === 'image',
-  'diagnostics report verified host metadata and live hook status');
+  'diagnostics report the current client and live hooks, without a hard-coded release or validation date');
 assert(!JSON.stringify(report).includes('example.com') && !JSON.stringify(report).includes('diagnostic-test-secret'),
   'diagnostics include status but exclude wallpaper links and credentials');
 assert(findNode(renderRow(), node => node.type?.name === 'DiagnosticsPanel'), 'advanced settings include a local diagnostics report');
@@ -1764,6 +1765,171 @@ reducedTransparency.change(false);
 assert(wallpaperLayer() && currentActions.getDiagnostics().background.rendered && gallerySnapshot() === legacyTransparencySnapshot,
   'removing the accessibility preference restores the saved background');
 effectCleanups.filter(({ label }) => label === 'liquid-glass: cleanup').at(-1).cleanup();
+
+console.log('\n[34] Desktop fullscreen, windowed appearance, and cleanup');
+{
+  const root = documentMock.documentElement = {
+    dataset: { platform: 'darwin' },
+    hasAttribute: name => name === 'data-fullscreen' && 'fullscreen' in root.dataset,
+  };
+  const observers = new Set();
+  windowMock.MutationObserver = class {
+    constructor(callback) { this.callback = callback; }
+    observe(target, config) { this.target = target; this.config = config; observers.add(this); }
+    disconnect() { observers.delete(this); }
+  };
+  let platformReads = 0;
+  officialUI.isDarwinDesktop = () => { platformReads++; return root.dataset.platform === 'darwin'; };
+  const toggleFullscreen = value => {
+    if (value === null) delete root.dataset.fullscreen;
+    else root.dataset.fullscreen = value;
+    for (const observer of observers) observer.callback();
+  };
+  const tokens = () => liveLayers.get('dsh-liquid-glass:glass');
+  const sidebar = '--dsw-specific-sidebar-fill';
+  const cleanup = () => effectCleanups.filter(({ label }) => label === 'liquid-glass: cleanup').at(-1).cleanup();
+  publishThemeEvents = true;
+  reload();
+  const [observer] = observers;
+  assert(observers.size === 1 && observer.target === root && !observer.config.subtree
+    && observer.config.attributeFilter.join() === 'data-platform,data-fullscreen',
+    'only the two Desktop preload attributes are observed on the root');
+  assert(platformReads && currentActions.getDiagnostics().client.system === 'macOS' && tokens()[sidebar],
+    'windowed macOS uses the Host platform helper and the chosen sidebar transparency');
+  const overlay = liveLayers.get('dsh-liquid-glass:material');
+  const media = wallpaperLayer();
+  const original = tokens();
+  const before = ctxCalls.overrideTokens.length;
+  const saved = JSON.stringify([...storageMap]);
+  toggleFullscreen('true');
+  assert(!Object.hasOwn(tokens(), sidebar) && Object.keys(tokens()).length === Object.keys(original).length - 1
+    && Object.entries(tokens()).every(([key, value]) => original[key] === value),
+    'entering macOS fullscreen yields only the sidebar fill to the native Host');
+  toggleFullscreen('');
+  assert(ctxCalls.overrideTokens.length === before + 1 && liveLayers.get('dsh-liquid-glass:material') === overlay
+    && wallpaperLayer() === media && JSON.stringify([...storageMap]) === saved,
+    'duplicate fullscreen notifications do not republish themes, restart wallpaper or change preferences');
+  const desktop = currentActions.getDiagnostics().client;
+  assert(desktop.platform === 'desktop' && desktop.fullscreen && desktop.system === 'macOS',
+    'diagnostics identify fullscreen independently of the web manifest platform');
+  const panel = findNode(renderRow(), node => node.type?.name === 'DiagnosticsPanel');
+  for (const [lang, label] of [['zh', '桌面端 · macOS · 全屏'], ['en', 'Desktop · macOS · Full screen']]) {
+    const readPanel = mountComponent(panel.type, () => ({ ...panel.props, t: key => dictionaries[lang][key] }));
+    assert(findNode(readPanel(), node => node.type === 'dd' && node.props.children === label),
+      `diagnostics display the active Desktop window in ${lang}`);
+    readPanel.unmount();
+  }
+  currentActions.setAlpha(60);
+  activeScheme = 'dark';
+  emitThemeChange();
+  assert(!Object.hasOwn(tokens(), sidebar) && mountRow().props['data-liquid-glass-settings'] === 'dark',
+    'scheme and opacity changes keep the fullscreen sidebar native and use local dark preview styling');
+  toggleFullscreen(null);
+  assert(tokens()[sidebar].dark === tokens()['--dsw-alias-bg-base'].dark && tokens()[sidebar].dark.endsWith(', 0.4)'),
+    'leaving fullscreen restores the latest opacity and tint');
+  toggleFullscreen('');
+  reload();
+  assert(observers.size === 1 && !observers.has(observer) && !Object.hasOwn(tokens(), sidebar),
+    'reloading in fullscreen preserves the native sidebar and replaces the old observer');
+  currentActions.setGlassSurfaces(false);
+  toggleFullscreen(null);
+  assert(!tokens() && liveLayers.has('dsh-liquid-glass:wallpaper-canvas'),
+    'a fullscreen change while only wallpaper is enabled preserves just the canvas override');
+  currentActions.setGlass(false);
+  toggleFullscreen('true');
+  assert(liveLayers.size === 0, 'fullscreen cannot re-enable disabled effects');
+  currentActions.setGlassSurfaces(true);
+  currentActions.setGlass(true);
+  assert(!Object.hasOwn(tokens(), sidebar), 'enabling the plugin while fullscreen leaves native opacity alone');
+  for (const platform of ['win32', 'linux', undefined]) {
+    if (platform) root.dataset.platform = platform;
+    else delete root.dataset.platform;
+    toggleFullscreen('true');
+    assert(tokens()[sidebar] && currentActions.getDiagnostics().client.platform === (platform ? 'desktop' : 'web'),
+      `${platform ?? 'browser'} retains the selected sidebar material`);
+  }
+  delete officialUI.isDarwinDesktop;
+  root.dataset.platform = 'darwin';
+  toggleFullscreen('');
+  assert(!Object.hasOwn(tokens(), sidebar), 'older UI packages fall back to the Desktop preload marker');
+  const [last] = observers;
+  cleanup();
+  delete root.dataset.fullscreen;
+  last.callback();
+  assert(observers.size === 0 && liveLayers.size === 0 && headChildren.length === 0, 'unload disconnects observers and ignores late callbacks');
+}
+
+console.log('\n[35] Host script isolation and shell remount');
+{
+  ctxMock.get = name => name === 'modules' && {
+    // During a live update, the loader can expose older records as well.
+    activeRecords: () => [
+      { exports: {}, isolation: { script: false } },
+      { exports: factoryResult, isolation: { script: true, style: true } },
+    ],
+  };
+  const root = { dataset: { platform: 'darwin', fullscreen: '' }, hasAttribute: () => 'fullscreen' in root.dataset };
+  const nodes = new Set();
+  const listenerTypes = new Set();
+  let watch;
+  const owner = {
+    documentElement: root,
+    defaultView: {
+      location: windowMock.location,
+      matchMedia: mediaQuery,
+      MutationObserver: class {
+        constructor(callback) { this.callback = callback; }
+        observe(target) { if (target === root) watch = this; }
+        disconnect() { watch = null; }
+      },
+      addEventListener: type => listenerTypes.add(type),
+      removeEventListener: type => listenerTypes.delete(type),
+    },
+    addEventListener: type => listenerTypes.add(type),
+    removeEventListener: type => listenerTypes.delete(type),
+    createElement(tag) {
+      const node = makeElement(tag);
+      node.remove = () => nodes.delete(node);
+      return node;
+    },
+    body: { contains: node => nodes.has(node), prepend: node => nodes.add(node) },
+  };
+  const originalCount = ctxCalls.slotRegister.length;
+  reload();
+  const anchor = ctxCalls.slotRegister.slice(originalCount).find(row => row.meta.name === 'shell.overlay')?.component({});
+  assert(anchor?.props.hidden && !visibilityListeners.size && liveLayers.size === 0 && !wallpaperLayer(),
+    'isolated boot waits for the official shell overlay without decorating the script document');
+  const bind = anchor.props.ref;
+  bind({ ownerDocument: owner });
+  assert(watch && listenerTypes.has('visibilitychange') && !visibilityListeners.size && !wallpaperLayer()
+    && [...nodes].some(node => node.style.backgroundImage) && currentActions.getDiagnostics().client.fullscreen,
+    'wallpaper, visibility and native fullscreen follow the rendered document');
+  const fill = () => liveLayers.get('dsh-liquid-glass:glass')?.['--dsw-specific-sidebar-fill'];
+  assert(!fill(), 'isolated activation yields a fullscreen sidebar from the first paint');
+  delete root.dataset.fullscreen;
+  watch.callback();
+  assert(fill(), 'returning to a window restores the sidebar in the rendered document');
+  const isolatedEditor = mountComponent(section.type, () => ({
+    t, url: currentStore.getSnapshot().wallpaper, video: currentStore.getSnapshot().video,
+    previewBackground: currentActions.previewBackground,
+  }));
+  const isolatedTree = isolatedEditor();
+  isolatedTree.props.ref.current = { ownerDocument: owner };
+  findNode(isolatedTree, node => node.props?.['aria-label'] === t('wallpaper.remove')).props.onClick();
+  isolatedEditor();
+  assert(listenerTypes.has('beforeunload') && listenerTypes.has('keydown') && listenerTypes.has('click')
+    && !eventListeners.get('beforeunload')?.size, 'unsaved changes guard the visible settings window');
+  isolatedEditor.unmount();
+  bind(null);
+  assert(!watch && !nodes.size && !listenerTypes.size && !liveLayers.size,
+    'unmount removes wallpaper, Host tokens and document listeners');
+  bind({ ownerDocument: owner });
+  assert(watch && nodes.size && liveLayers.size === 2, 'the replacement overlay reattaches the visible effects');
+  effectCleanups.filter(({ label }) => label === 'liquid-glass: cleanup').at(-1).cleanup();
+  bind({ ownerDocument: owner });
+  assert(!watch && !nodes.size && !listenerTypes.size && !liveLayers.size, 'a late ref after plugin unload cannot resurrect effects');
+  delete ctxMock.get;
+}
 
 console.log(failures === 0 ? '\n🎉 ALL CHECKS PASSED\n' : `\n💥 ${failures} CHECK(S) FAILED\n`);
 process.exit(failures === 0 ? 0 : 1);
