@@ -11,7 +11,7 @@
   <a href="https://www.npmjs.com/package/dsh-liquid-glass"><img alt="Version npm" src="https://img.shields.io/npm/v/dsh-liquid-glass?style=flat-square"></a>
   <a href="https://www.npmjs.com/package/dsh-liquid-glass"><img alt="Téléchargements npm au total" src="https://img.shields.io/npm/dt/dsh-liquid-glass?style=flat-square&amp;label=total%20downloads"></a>
   <a href="https://github.com/Ultroncn/dsh-liquid-glass/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/Ultroncn/dsh-liquid-glass/ci.yml?branch=main&amp;style=flat-square&amp;label=CI"></a>
-  <a href="docs/v0.4.0-validation.md"><img alt="DSH Web" src="https://img.shields.io/badge/DSH-Web-2563eb?style=flat-square"></a>
+  <a href="#compatibilité-et-données"><img alt="DSH Desktop + Web" src="https://img.shields.io/badge/DSH-Desktop%20%2B%20Web-2563eb?style=flat-square"></a>
   <a href="LICENSE"><img alt="Licence MIT" src="https://img.shields.io/badge/License-MIT-2ea44f?style=flat-square"></a>
   <a href="https://dsh-insights.com/p/Ultroncn/dsh-liquid-glass/"><img alt="DSH Insights" src="https://dsh-insights.com/badge/Ultroncn/dsh-liquid-glass.svg"></a>
 </p>
@@ -22,19 +22,23 @@
 
 Liquid Glass ajoute des surfaces translucides et des fonds d’écran avec des images ou des vidéos à [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH). Ce module est maintenu par la communauté.
 
-> **Version 0.7.1.** Le fond du bouton pour passer au fond d’écran suivant reste visible. La carte d’ajout précise que l’on peut sélectionner plusieurs images ou une vidéo à la fois. Voir le [journal des modifications](CHANGELOG.md).
+> **Version 0.7.2.** Sur macOS, la barre latérale conserve son fond d’origine en plein écran. Les fonds et les thèmes fonctionnent aussi lorsque l’isolation du client est activée. Voir le [journal des modifications](CHANGELOG.md).
 
 ## Installation et ouverture
 
-Cherchez `dsh-liquid-glass` dans le catalogue de modules de DSH et vérifiez que l’auteur est **Ultroncn**. Dans le champ d’ajout de l’application, saisissez `dsh-liquid-glass@0.7.1`. En ligne de commande, remplacez `web` par le profil que vous utilisez pour DSH.
+Cherchez `dsh-liquid-glass` dans le catalogue de modules de DSH et vérifiez que l’auteur est **Ultroncn**. Dans le champ d’ajout de l’application, saisissez `dsh-liquid-glass@0.7.2`.
+
+Sur ordinateur, installez et mettez à jour le module dans l’application de bureau. Les versions de bureau et web utilisent des profils distincts.
+
+En ligne de commande, remplacez `web` par le profil que vous utilisez pour DSH.
 
 ```sh
-dsh plugin --profile web add dsh-liquid-glass@0.7.1 --registry=https://registry.npmjs.org/
+dsh plugin --profile web add dsh-liquid-glass@0.7.2 --registry=https://registry.npmjs.org/
 ```
 
 Redémarrez DSH après l’installation ou la mise à jour. Ouvrez **Settings → General → Theme background** (**设置 → 通用 → 主题背景**), sous **Appearance**. L’interrupteur principal commande à la fois l’effet de verre et le fond d’écran. Vos réglages restent enregistrés lorsqu’il est désactivé.
 
-Pour passer à la version 0.7.1, exécutez la même commande. Elle fixe la version et utilise le registre npm officiel. En cas d’erreur `ERR_PNPM_ADDING_TO_ROOT`, ajoutez `-w` après `add`.
+Pour passer à la version 0.7.2, exécutez la même commande. Elle fixe la version et utilise le registre npm officiel. En cas d’erreur `ERR_PNPM_ADDING_TO_ROOT`, ajoutez `-w` après `add`.
 
 ## Utilisation
 
@@ -51,6 +55,6 @@ Interface de la version 0.4.0 dans DSH 0.2.2-rc.2 Web.
 
 ## Compatibilité et données
 
-Le module est conçu pour DSH Web. L’interface du module est disponible en anglais et en chinois simplifié. Consultez les [résultats de validation](docs/v0.4.0-validation.md) et le [journal des modifications](CHANGELOG.md).
+Le module fonctionne avec les versions de bureau et web de DSH. L’interface du module est disponible en anglais et en chinois simplifié. Consultez les [résultats de validation](docs/v0.4.0-validation.md) et le [journal des modifications](CHANGELOG.md).
 
 Les réglages et images sont conservés dans le `localStorage` du site, et les vidéos dans IndexedDB. Le module fonctionne sans serveur propre ni télémétrie. Exécutez `dsh plugin --profile web remove dsh-liquid-glass` avec le même profil pour le désinstaller. Supprimez les fonds enregistrés dans les réglages au préalable pour libérer l’espace occupé.

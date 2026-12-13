@@ -11,7 +11,7 @@
   <a href="https://www.npmjs.com/package/dsh-liquid-glass"><img alt="Версия в npm" src="https://img.shields.io/npm/v/dsh-liquid-glass?style=flat-square"></a>
   <a href="https://www.npmjs.com/package/dsh-liquid-glass"><img alt="Всего загрузок из npm" src="https://img.shields.io/npm/dt/dsh-liquid-glass?style=flat-square&amp;label=total%20downloads"></a>
   <a href="https://github.com/Ultroncn/dsh-liquid-glass/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/Ultroncn/dsh-liquid-glass/ci.yml?branch=main&amp;style=flat-square&amp;label=CI"></a>
-  <a href="docs/v0.4.0-validation.md"><img alt="DSH Web" src="https://img.shields.io/badge/DSH-Web-2563eb?style=flat-square"></a>
+  <a href="#совместимость-и-данные"><img alt="DSH Desktop + Web" src="https://img.shields.io/badge/DSH-Desktop%20%2B%20Web-2563eb?style=flat-square"></a>
   <a href="LICENSE"><img alt="Лицензия MIT" src="https://img.shields.io/badge/License-MIT-2ea44f?style=flat-square"></a>
   <a href="https://dsh-insights.com/p/Ultroncn/dsh-liquid-glass/"><img alt="DSH Insights" src="https://dsh-insights.com/badge/Ultroncn/dsh-liquid-glass.svg"></a>
 </p>
@@ -22,19 +22,23 @@
 
 Liquid Glass добавляет в [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH) полупрозрачные поверхности и фоны из изображений или видео. Плагин поддерживает сообщество.
 
-> **Версия 0.7.1.** Фон кнопки перехода к следующим обоям теперь виден постоянно. Карточка загрузки подсказывает, что можно выбрать сразу несколько изображений или одно видео. Подробнее в [истории изменений](CHANGELOG.md).
+> **Версия 0.7.2.** В полноэкранном режиме macOS боковая панель сохраняет исходный цвет фона. Фоны и темы работают и при включённой изоляции клиента. Подробнее в [истории изменений](CHANGELOG.md).
 
 ## Установка и запуск
 
-Найдите `dsh-liquid-glass` в каталоге плагинов DSH и убедитесь, что автор — **Ultroncn**. В поле добавления плагина введите `dsh-liquid-glass@0.7.1`. При установке из терминала замените `web` на профиль, с которым запускаете DSH.
+Найдите `dsh-liquid-glass` в каталоге плагинов DSH и убедитесь, что автор — **Ultroncn**. В поле добавления плагина введите `dsh-liquid-glass@0.7.2`.
+
+В настольном приложении устанавливайте и обновляйте плагин через его интерфейс. Настольная и веб-версии используют разные профили.
+
+При установке из терминала замените `web` на профиль, с которым запускаете DSH.
 
 ```sh
-dsh plugin --profile web add dsh-liquid-glass@0.7.1 --registry=https://registry.npmjs.org/
+dsh plugin --profile web add dsh-liquid-glass@0.7.2 --registry=https://registry.npmjs.org/
 ```
 
 Перезапустите DSH после установки или обновления. Откройте **Settings → General → Theme background** (**设置 → 通用 → 主题背景**) под разделом **Appearance**. Главный переключатель управляет эффектом стекла и фоном одновременно. При выключении настройки сохраняются.
 
-Для обновления до 0.7.1 выполните ту же команду. В ней указана нужная версия и официальный реестр npm. При ошибке `ERR_PNPM_ADDING_TO_ROOT` добавьте `-w` после `add`.
+Для обновления до 0.7.2 выполните ту же команду. В ней указана нужная версия и официальный реестр npm. При ошибке `ERR_PNPM_ADDING_TO_ROOT` добавьте `-w` после `add`.
 
 ## Использование
 
@@ -51,6 +55,6 @@ dsh plugin --profile web add dsh-liquid-glass@0.7.1 --registry=https://registry.
 
 ## Совместимость и данные
 
-Плагин предназначен для DSH Web. Интерфейс доступен на английском и упрощённом китайском. См. [результаты проверки](docs/v0.4.0-validation.md) и [историю изменений](CHANGELOG.md).
+Плагин работает в настольной и веб-версиях DSH. Интерфейс доступен на английском и упрощённом китайском. См. [результаты проверки](docs/v0.4.0-validation.md) и [историю изменений](CHANGELOG.md).
 
 Настройки и изображения хранятся в `localStorage` сайта, видео — в IndexedDB. У плагина нет собственного сервера или телеметрии. Для удаления выполните `dsh plugin --profile web remove dsh-liquid-glass` в том же профиле. Если нужно освободить место, перед удалением плагина уберите сохранённые фоны в настройках.

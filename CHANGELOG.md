@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.7.2 — 2026-12-14
+
+### 中文
+
+- 修复 macOS 桌面端进入全屏后侧栏底色被透明主题覆盖的问题。退出全屏时自动恢复原来的透明度，保留当前壁纸和偏好。
+- 适配 DeepSeek Harness 0.3 的脚本和样式隔离。背景和主题会应用到当前窗口，卸载插件时会清理背景和事件监听。
+- 支持 React 19，保留对 React 18 的兼容。诊断信息会显示当前使用的是桌面端还是网页端。
+
+### English
+
+- Keep the native sidebar background in macOS fullscreen mode. Leaving fullscreen restores the selected transparency and preserves the wallpaper and preferences.
+- Support script and style isolation in DeepSeek Harness 0.3. Apply backgrounds and themes to the current window and remove backgrounds and event listeners when the plugin unloads.
+- Support React 19 while retaining React 18 compatibility. Diagnostics now identify the current client as Desktop or Web.
+
 ## 0.7.1 — 2026-11-20
 
 ### 中文

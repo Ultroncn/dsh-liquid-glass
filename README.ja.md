@@ -11,7 +11,7 @@
   <a href="https://www.npmjs.com/package/dsh-liquid-glass"><img alt="npm バージョン" src="https://img.shields.io/npm/v/dsh-liquid-glass?style=flat-square"></a>
   <a href="https://www.npmjs.com/package/dsh-liquid-glass"><img alt="npm の総ダウンロード数" src="https://img.shields.io/npm/dt/dsh-liquid-glass?style=flat-square&amp;label=total%20downloads"></a>
   <a href="https://github.com/Ultroncn/dsh-liquid-glass/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/Ultroncn/dsh-liquid-glass/ci.yml?branch=main&amp;style=flat-square&amp;label=CI"></a>
-  <a href="docs/v0.4.0-validation.md"><img alt="DSH Web" src="https://img.shields.io/badge/DSH-Web-2563eb?style=flat-square"></a>
+  <a href="#互換性とデータ"><img alt="DSH Desktop + Web" src="https://img.shields.io/badge/DSH-Desktop%20%2B%20Web-2563eb?style=flat-square"></a>
   <a href="LICENSE"><img alt="MIT ライセンス" src="https://img.shields.io/badge/License-MIT-2ea44f?style=flat-square"></a>
   <a href="https://dsh-insights.com/p/Ultroncn/dsh-liquid-glass/"><img alt="DSH Insights" src="https://dsh-insights.com/badge/Ultroncn/dsh-liquid-glass.svg"></a>
 </p>
@@ -22,19 +22,23 @@
 
 Liquid Glass は [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（DSH）の画面に、透明度を調整できるガラス効果と画像・動画の背景を追加するコミュニティ製プラグインです。
 
-> **バージョン 0.7.1** では、次の壁紙に切り替えるボタンの背景色を常に表示します。アップロードカードには、複数の画像または一度に 1 本の動画を選べることを表示します。詳しくは[変更履歴](CHANGELOG.md)を参照してください。
+> **バージョン 0.7.2** では、macOS のフルスクリーン表示でサイドバーの背景色が上書きされる問題を修正しました。クライアントの分離機能を有効にしても、背景とテーマが正しく表示されます。詳しくは[変更履歴](CHANGELOG.md)をご覧ください。
 
 ## インストールと起動
 
-DSH のプラグインマーケットで `dsh-liquid-glass` を検索し、作者が **Ultroncn** であることを確認します。アプリのプラグイン追加欄には `dsh-liquid-glass@0.7.1` と入力します。CLI の例では `web` プロファイルを使っています。実際のプロファイル名に置き換えてください。
+DSH のプラグインマーケットで `dsh-liquid-glass` を検索し、作者が **Ultroncn** であることを確認します。アプリのプラグイン追加欄には `dsh-liquid-glass@0.7.2` と入力します。
+
+デスクトップ版では、アプリ内でプラグインのインストールと更新を行ってください。デスクトップ版と Web 版は別々のプロファイルを使用します。
+
+CLI の例では `web` プロファイルを使っています。実際のプロファイル名に置き換えてください。
 
 ```sh
-dsh plugin --profile web add dsh-liquid-glass@0.7.1 --registry=https://registry.npmjs.org/
+dsh plugin --profile web add dsh-liquid-glass@0.7.2 --registry=https://registry.npmjs.org/
 ```
 
 インストールや更新のあとに DSH を再起動し、**Settings → General → Theme background**（**设置 → 通用 → 主题背景**）を開きます。メインスイッチでガラス効果と背景をまとめて切り替えます。オフにしても設定は保持されます。
 
-0.7.1 に更新するときも同じコマンドを実行します。バージョンを指定し、公式の npm レジストリを利用します。`ERR_PNPM_ADDING_TO_ROOT` が出た場合は、`add` のあとに `-w` を追加します。
+0.7.2 に更新するときも同じコマンドを実行します。バージョンを指定し、公式の npm レジストリを利用します。`ERR_PNPM_ADDING_TO_ROOT` が出た場合は、`add` のあとに `-w` を追加します。
 
 ## 使い方
 
@@ -51,6 +55,6 @@ DSH 0.2.2-rc.2 Web で撮影した 0.4.0 の画面です。
 
 ## 互換性とデータ
 
-DSH Web 用です。表示言語は英語と簡体字中国語です。[検証記録](docs/v0.4.0-validation.md)と[変更履歴](CHANGELOG.md)で動作確認の詳細を参照できます。
+DSH のデスクトップ版と Web 版に対応しています。表示言語は英語と簡体字中国語です。[検証記録](docs/v0.4.0-validation.md)と[変更履歴](CHANGELOG.md)で動作確認の詳細を参照できます。
 
 設定と画像はサイトの `localStorage`、動画は IndexedDB に保存されます。サーバー機能やテレメトリーはありません。アンインストールには同じプロファイルで `dsh plugin --profile web remove dsh-liquid-glass` を実行します。保存済みのメディアを削除するには、先に設定で背景を取り除いてください。
