@@ -11,7 +11,7 @@
   <a href="https://www.npmjs.com/package/dsh-liquid-glass"><img alt="Versión en npm" src="https://img.shields.io/npm/v/dsh-liquid-glass?style=flat-square"></a>
   <a href="https://www.npmjs.com/package/dsh-liquid-glass"><img alt="Descargas totales en npm" src="https://img.shields.io/npm/dt/dsh-liquid-glass?style=flat-square&amp;label=total%20downloads"></a>
   <a href="https://github.com/Ultroncn/dsh-liquid-glass/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/Ultroncn/dsh-liquid-glass/ci.yml?branch=main&amp;style=flat-square&amp;label=CI"></a>
-  <a href="docs/v0.4.0-validation.md"><img alt="DSH Web" src="https://img.shields.io/badge/DSH-Web-2563eb?style=flat-square"></a>
+  <a href="#compatibilidad-y-datos"><img alt="DSH Desktop + Web" src="https://img.shields.io/badge/DSH-Desktop%20%2B%20Web-2563eb?style=flat-square"></a>
   <a href="LICENSE"><img alt="Licencia MIT" src="https://img.shields.io/badge/License-MIT-2ea44f?style=flat-square"></a>
   <a href="https://dsh-insights.com/p/Ultroncn/dsh-liquid-glass/"><img alt="DSH Insights" src="https://dsh-insights.com/badge/Ultroncn/dsh-liquid-glass.svg"></a>
 </p>
@@ -22,19 +22,23 @@
 
 Liquid Glass añade superficies translúcidas y fondos con imágenes o vídeos a [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH). Es un complemento mantenido por la comunidad.
 
-> **Versión 0.7.1.** El botón para cambiar al siguiente fondo mantiene su fondo visible. La tarjeta de carga indica que se pueden seleccionar varias imágenes o un vídeo cada vez. Consulta el [registro de cambios](CHANGELOG.md).
+> **Versión 0.7.2.** En macOS, la barra lateral conserva su fondo original en pantalla completa. Los fondos y los temas funcionan con el aislamiento del cliente activado. Consulta el [registro de cambios](CHANGELOG.md).
 
 ## Instalación y acceso
 
-Busca `dsh-liquid-glass` en el catálogo de complementos de DSH y comprueba que el autor sea **Ultroncn**. En el campo para añadir complementos, introduce `dsh-liquid-glass@0.7.1`. Para usar la terminal, sustituye `web` por el perfil con el que ejecutas DSH.
+Busca `dsh-liquid-glass` en el catálogo de complementos de DSH y comprueba que el autor sea **Ultroncn**. En el campo para añadir complementos, introduce `dsh-liquid-glass@0.7.2`.
+
+En la aplicación de escritorio, instala y actualiza el complemento desde la propia aplicación. Las versiones de escritorio y web usan perfiles distintos.
+
+Para usar la terminal, sustituye `web` por el perfil con el que ejecutas DSH.
 
 ```sh
-dsh plugin --profile web add dsh-liquid-glass@0.7.1 --registry=https://registry.npmjs.org/
+dsh plugin --profile web add dsh-liquid-glass@0.7.2 --registry=https://registry.npmjs.org/
 ```
 
 Reinicia DSH tras instalar o actualizar. Abre **Settings → General → Theme background** (**设置 → 通用 → 主题背景**), debajo de **Appearance**. El interruptor principal activa juntos el efecto de cristal y el fondo. Tus preferencias se conservan al desactivarlo.
 
-Para actualizar a 0.7.1, ejecuta el mismo comando. Fija la versión y usa el registro oficial de npm. Si aparece `ERR_PNPM_ADDING_TO_ROOT`, añade `-w` después de `add`.
+Para actualizar a 0.7.2, ejecuta el mismo comando. Fija la versión y usa el registro oficial de npm. Si aparece `ERR_PNPM_ADDING_TO_ROOT`, añade `-w` después de `add`.
 
 ## Uso
 
@@ -51,6 +55,6 @@ Interfaz de la versión 0.4.0 en DSH 0.2.2-rc.2 Web.
 
 ## Compatibilidad y datos
 
-El complemento está pensado para DSH Web. La interfaz está disponible en inglés y chino simplificado. Consulta las [pruebas de compatibilidad](docs/v0.4.0-validation.md) y el [historial de cambios](CHANGELOG.md).
+El complemento es compatible con las versiones de escritorio y web de DSH. La interfaz está disponible en inglés y chino simplificado. Consulta las [pruebas de compatibilidad](docs/v0.4.0-validation.md) y el [historial de cambios](CHANGELOG.md).
 
 Las preferencias y las imágenes se guardan en el `localStorage` del sitio y los vídeos en IndexedDB. El complemento funciona sin servidor propio ni telemetría. Para desinstalarlo, ejecuta `dsh plugin --profile web remove dsh-liquid-glass` con el mismo perfil. Para liberar el espacio ocupado por los fondos guardados, elimínalos desde los ajustes antes de desinstalar.
