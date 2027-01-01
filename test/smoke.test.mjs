@@ -725,6 +725,33 @@ assert(findNode(accessibleRow, node => node.type?.name === 'MaterialCards').prop
 assert(storageMap.get(ALPHA_KEY) === '0.05' && storageMap.get(OPTIONS_KEY) === savedOptions, 'system protection never overwrites saved appearance preferences');
 reload();
 assert(baseAlpha() === 1 && currentStore.getSnapshot().accessibility, 'system protection is read on boot, not only on change');
+const followTransparency = () => findNode(renderRow(), node => node.type?.name === 'Check' && node.props.label === t('glass.followSystemTransparency'));
+const followKey = 'dsh-liquid-glass:follow-system-transparency';
+currentActions.setWallpaper('/system-transparency.jpg');
+assert(followTransparency()?.props.checked && !wallpaperLayer(), 'advanced settings default to honoring reduced transparency and hiding the wallpaper');
+assert(!currentActions.setFollowSystemTransparency('off'), 'only a boolean can change the system preference override');
+windowMock.localStorage.setItem = (key, value) => {
+  if (key === followKey) throw new DOMException('Storage full', 'QuotaExceededError');
+  return originalSetItem(key, value);
+};
+assert(!followTransparency().props.onChange(false) && currentStore.getSnapshot().settingsError
+  && followTransparency().props.checked && baseAlpha() === 1 && !wallpaperLayer(), 'a failed opt-out leaves the system protection and checkbox intact');
+windowMock.localStorage.setItem = originalSetItem;
+assert(followTransparency().props.onChange(false) && !followTransparency().props.checked
+  && baseAlpha() === 0.05 && wallpaperLayer()?.style.backgroundImage.includes('system-transparency.jpg')
+  && !currentStore.getSnapshot().accessibility && !currentStore.getSnapshot().settingsError, 'opt-out restores the saved wallpaper and opacity immediately');
+assert(currentActions.getDiagnostics().accessibility.reducedTransparency
+  && !currentActions.getDiagnostics().accessibility.followSystemTransparency, 'diagnostics distinguish the OS request from the plugin setting');
+reducedTransparency.change(false);
+reducedTransparency.change(true);
+reload();
+assert(!followTransparency().props.checked && baseAlpha() === 0.05 && wallpaperLayer(), 'opt-out survives system changes and reload');
+increasedContrast.change(true);
+assert(baseAlpha() === 0.5 && wallpaperLayer() && !currentActions.setPreset('regular'), 'opt-out still honors increased contrast');
+increasedContrast.change(false);
+assert(followTransparency().props.onChange(true) && baseAlpha() === 1 && !wallpaperLayer()
+  && storageMap.get(OPTIONS_KEY) === savedOptions && storageMap.get(ALPHA_KEY) === '0.05', 'following again restores the opaque fallback without rewriting the saved appearance');
+currentActions.setWallpaper(null);
 increasedContrast.change(true);
 reducedTransparency.change(false);
 assert(baseAlpha() === 0.5 && currentStore.getSnapshot().accessibility, 'increased contrast independently keeps protection active');
@@ -865,6 +892,12 @@ if (typeof currentActions.setVideo === 'function') {
   assert(!currentVideo().paused, 'visible pages resume only when the user has not paused');
   mediaQuery('(prefers-reduced-motion: reduce)').change(true);
   assert(currentVideo().paused && currentStore.getSnapshot().video.reducedMotion, 'system reduce-motion preference pauses playback');
+  reducedTransparency.change(true);
+  currentActions.setFollowSystemTransparency(false);
+  await flushVideo();
+  assert(currentVideo()?.paused && currentStore.getSnapshot().video.reducedMotion, 'restoring video wallpaper does not override reduced motion');
+  reducedTransparency.change(false);
+  currentActions.setFollowSystemTransparency(true);
   mediaQuery('(prefers-reduced-motion: reduce)').change(false); await flushVideo();
   currentActions.setVideoPaused(true); videoPlayBlocked = true;
   currentActions.setVideoPaused(false); await flushVideo();
@@ -1548,6 +1581,7 @@ assert(liveLayers.has('dsh-liquid-glass:wallpaper-canvas'), 'changing the wallpa
 assert(currentActions.setGlassSurfaces(true) && liveLayers.size === 2 && storageMap.get(WALLPAPER_KEY) === glassWallpaper,
   'turning glass back on reapplies the saved appearance without replacing wallpaper');
 
+currentActions.setFollowSystemTransparency(false);
 const failedResetSnapshot = gallerySnapshot();
 currentActions.previewBackground({ kind: 'image', url: 'data:image/png;base64,draft' });
 assert(currentActions.restoreNativeAppearance().error && failedResetSnapshot === gallerySnapshot(),
@@ -1561,7 +1595,7 @@ windowMock.localStorage.removeItem = key => {
 const resetFailure = currentActions.restoreNativeAppearance();
 windowMock.localStorage.removeItem = originalRemoveItemForReset;
 assert(resetFailure.error && JSON.stringify(failedResetSnapshot) === JSON.stringify(gallerySnapshot())
-  && currentStore.getSnapshot().on && liveLayers.size === 2,
+  && !currentStore.getSnapshot().options.followSystemTransparency && currentStore.getSnapshot().on && liveLayers.size === 2,
   'native reset rolls back fully if settings cannot be saved');
 
 const restoreRow = mountComponent(ctxCalls.slotRegister.at(-1).component, () => ({
@@ -1577,6 +1611,7 @@ assert(JSON.stringify(failedResetSnapshot) === JSON.stringify(gallerySnapshot())
 restoreButton().props.onClick();
 restoreModal().props.footer.find(node => node.props.children === t('glass.restoreConfirm')).props.onClick();
 assert(!restoreModal().props.open && !currentStore.getSnapshot().on && liveLayers.size === 0
+  && currentStore.getSnapshot().options.followSystemTransparency && !storageMap.has(followKey)
   && storageMap.get(WALLPAPER_KEY) === undefined && !bodyChildren.some(node => node.style.backgroundImage?.includes(glassWallpaper)),
   'confirming native reset removes glass and wallpaper from the host and clears the active selection');
 assert(currentStore.getSnapshot().rotation.enabled === false && currentStore.getSnapshot().rotation.items.length > 0,

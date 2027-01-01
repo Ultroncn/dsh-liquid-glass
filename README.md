@@ -74,7 +74,9 @@ dsh plugin --profile web add dsh-liquid-glass@0.7.2 --registry=https://registry.
 
 DSH [桌面客户端](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-rc.1/apps/desktop/README.zh.md)和网页端共用同一套界面。插件通过宿主主题接口设置通透度，沿用官方按钮、开关和图标。
 
-在 macOS 桌面端进入全屏时，侧栏使用宿主的不透明底色。退出全屏后，侧栏恢复当前主题的通透度。切换全屏不会修改偏好或重新加载壁纸。系统开启「减少透明度」时，插件临时隐藏背景并使用不透明界面。
+在 macOS 桌面端进入全屏时，侧栏使用宿主的不透明底色。退出全屏后，侧栏恢复当前主题的通透度。切换全屏不会修改偏好或重新加载壁纸。
+
+「主题背景 → 高级设置 → 跟随系统的“减少透明度”设置」默认开启。系统要求减少透明度时，插件会暂时隐藏壁纸并使用不透明界面。在 Windows 上，如果你关闭了系统的“透明效果”但想保留壁纸，取消勾选此项即可。浅色和深色共用此设置，增强对比度和减少动态效果仍然生效。
 
 界面支持简体中文和英文。**高级设置 → 诊断与兼容性** 显示当前客户端和接口状态，可复制 JSON 报告。已安装的 DSH 版本可在通用设置中查看。历史验证见 [DSH 0.2.2-rc.2 网页端记录](docs/v0.4.0-validation.md)、[轮换列表测试](https://github.com/Ultroncn/dsh-liquid-glass/pull/30)和[宿主 API 记录](docs/v0.2.0-local-evidence.md)。
 
