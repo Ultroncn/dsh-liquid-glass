@@ -53,6 +53,9 @@ async function checkClient({ packages, version, seeds, bundle, manifest, checkNe
     }
     const page = dom.window.document;
     page.documentElement.dataset.platform = 'darwin';
+    const reduced = Object.assign(new dom.window.EventTarget(), { matches: false });
+    page.defaultView.matchMedia = media => media === '(prefers-reduced-transparency: reduce)'
+      ? reduced : Object.assign(new dom.window.EventTarget(), { media, matches: false });
     page.defaultView.localStorage.setItem('dsh-liquid-glass:wallpaper', 'https://example.com/fixture.png');
     const entry = { id: manifest.name, rev: manifest.version, url: manifest.name + '/client.js', ...manifest.dsh.client };
     const clientFile = new URL('../lib/client.js', import.meta.url);
@@ -128,6 +131,24 @@ async function checkClient({ packages, version, seeds, bundle, manifest, checkNe
         flushSync(() => disclosure.click());
         assert.equal(disclosure.getAttribute('aria-expanded'), 'true');
         assert.ok(root.querySelector('[data-liquid-glass-preview]'));
+        // Simulate Windows with system transparency effects turned off.
+        page.documentElement.dataset.platform = 'win32';
+        reduced.matches = true;
+        flushSync(() => reduced.dispatchEvent(new dom.window.Event('change')));
+        assert.equal(page.getElementById(wallpaper.id), null);
+        const advanced = root.querySelector('[aria-controls$="-advanced"]');
+        flushSync(() => advanced.click());
+        const panel = page.getElementById(advanced.getAttribute('aria-controls'));
+        const follow = [...panel.querySelectorAll('input[type="checkbox"]')].find(input =>
+          /Reduce Transparency|减少透明度/.test(input.labels[0]?.textContent));
+        assert.ok(follow?.checked);
+        flushSync(() => follow.click());
+        assert.equal(follow.checked, false);
+        assert.ok(page.getElementById(wallpaper.id));
+        assert.equal(tokens()[sidebar], windowed);
+        flushSync(() => follow.click());
+        assert.ok(follow.checked);
+        assert.equal(page.getElementById(wallpaper.id), null);
       } finally { unmount(); }
       await fiber.dispose();
       assert.equal(rows().length, 0);

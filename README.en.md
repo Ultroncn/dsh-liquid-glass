@@ -74,7 +74,9 @@ These screenshots show the 0.4.0 interface in DSH 0.2.2-rc.2 Web.
 
 [DSH Desktop](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.3.0-rc.1/apps/desktop/README.md) and Web share the same interface. Liquid Glass uses the host theme API for transparency and reuses the host’s buttons, switches and icons.
 
-On macOS, entering full screen lets DSH draw its opaque sidebar. Leaving full screen restores the current theme’s transparency. The transition keeps your preferences and wallpaper in place. Turning on Reduce Transparency in system settings temporarily hides the wallpaper and makes surfaces opaque.
+On macOS, entering full screen lets DSH draw its opaque sidebar. Leaving full screen restores the current theme’s transparency. The transition keeps your preferences and wallpaper in place.
+
+**Theme background → Advanced settings → Follow the system’s Reduce Transparency setting** is on by default. When the system requests reduced transparency, the plugin temporarily hides the wallpaper and makes surfaces opaque. On Windows, uncheck this option to keep your wallpaper when system transparency effects are off. The setting applies to both light and dark themes. Increased contrast and reduced motion still apply.
 
 The interface supports English and Simplified Chinese. **Advanced settings → Diagnostics and compatibility** shows the current client and live hook status, with a copyable JSON report. Check General settings for the installed DSH version. Earlier checks are documented in the [DSH 0.2.2-rc.2 Web validation](docs/v0.4.0-validation.md), [gallery tests](https://github.com/Ultroncn/dsh-liquid-glass/pull/30) and [host API notes](docs/v0.2.0-local-evidence.md).
 
